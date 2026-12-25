@@ -29,7 +29,7 @@ Beim Start eines neuen Spiels wird diese Übersicht auch im Spiel gezeigt; im Ha
 | Tab / M / J | Rucksack / Karte / Aufgaben |
 | Esc | Pause |
 
-**iPad:** Keine Website kann dort die Maus ausblenden. Zum Umsehen die Pfeiltasten benutzen oder den Zeiger an den Bildschirmrand schieben.
+**Steuerkreis:** Wenn sich die Maus nicht einfangen lässt (etwa auf dem iPad), dreht sich die Ansicht je nach Abstand der Maus zur Bildschirmmitte; in der Mitte steht sie still. Am PC lässt er sich im Pausenmenü auch selbst einschalten.
 
 ## Lokal starten
 

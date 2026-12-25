@@ -26,11 +26,13 @@ function keys() {
   if (game.player.dead) return; if (input.hit('pause')) ui.open('pause'); else if (input.hit('inventory')) ui.open('inv', { tab: 'pack' }); else if (input.hit('map')) ui.open('inv', { tab: 'map' }); else if (input.hit('journal')) ui.open('inv', { tab: 'journal' }); if (ui.name) input.end();
 }
 let fails = 0;
-const clk = $('#clk');
-if (/^de/i.test(navigator.language)) clk.textContent = 'Klicken oder Alt drücken, um mit der Maus umzusehen';
+const clk = $('#clk'), ring = $('#ring'), dot = $('#dot'), de = /^de/i.test(navigator.language);
+const HINT = de ? ['Klicken oder Alt drücken, um mit der Maus umzusehen', 'Maus in den Kreis in der Mitte bewegen'] : ['Click or press Alt to capture the mouse', 'Move the mouse into the circle in the middle'];
+/** mouse hints and the steering circle, only while playing with a mouse */
+function mouseUi() { const on = game.mode === 'play' && !ui.name && !game.player.dead && !input.touch; ring.hidden = !(on && input.free); dot.hidden = !(on && input.free && input.pos && (!input.armed || input.off)); if (!dot.hidden) dot.style.transform = `translate(${input.pos.x - 4}px, ${input.pos.y - 4}px)`; clk.hidden = !(on && !input.locked && !(input.free && input.armed)); if (!clk.hidden) clk.textContent = HINT[input.free ? 1 : 0]; }
 function loop(t) {
   requestAnimationFrame(loop); const dt = game.last ? (t - game.last) / 1000 : .016; game.last = t; if (document.hidden) return; game.rawDt = dt;
-  try { clk.hidden = !(game.mode === 'play' && !ui.name && !game.player.dead && !input.touch && !input.locked && !input.free); if (ui.name || game.mode !== 'play') input.poll(dt); keys(); game.frame(dt); game.R.adapt(dt * 1000, dt); fails = 0; } catch (e) { console.error(e); if (++fails === 60) fail(e); }
+  try { mouseUi(); if (ui.name || game.mode !== 'play') input.poll(dt); keys(); game.frame(dt); game.R.adapt(dt * 1000, dt); fails = 0; } catch (e) { console.error(e); if (++fails === 60) fail(e); }
 }
 function fail(e) { boot.hidden = false; boot.classList.remove('off'); bar.style.width = 0; txt.className = 'err'; txt.textContent = /webgl|context/i.test(String(e)) ? 'This device could not start 3D graphics. Close other tabs or try another browser.' : `Something broke: ${e.message || e}. Your last save is kept. Reload the page to continue.`; console.error(e); }
 addEventListener('resize', () => { if (game.q) game.R.resize(); }); addEventListener('orientationchange', () => setTimeout(() => game.q && game.R.resize(), 250));
