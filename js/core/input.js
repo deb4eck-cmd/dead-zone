@@ -1,15 +1,15 @@
 // Unifies keyboard + mouse, gamepad and touch into named actions. `held` = level, `hit()` = edge since last frame.
-export const KEYS = { KeyW: 'fwd', KeyS: 'back', KeyA: 'left', KeyD: 'right', Space: 'jump', ShiftLeft: 'sprint', ShiftRight: 'sprint', KeyC: 'crouch', KeyR: 'reload', KeyE: 'use', KeyF: 'light', KeyV: 'bash', KeyQ: 'last', KeyG: 'throw', KeyB: 'mode', Tab: 'inventory', KeyI: 'inventory', KeyM: 'map', KeyJ: 'journal', KeyH: 'heal', Escape: 'pause', KeyP: 'pause', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', Digit4: 'w4', Digit5: 'q0', Digit6: 'q1', Digit7: 'q2', Digit8: 'q3', ArrowUp: 'lookUp', ArrowDown: 'lookDown', ArrowLeft: 'lookLeft', ArrowRight: 'lookRight' };
+export const KEYS = { KeyW: 'fwd', KeyS: 'back', KeyA: 'left', KeyD: 'right', Space: 'jump', ShiftLeft: 'sprint', ShiftRight: 'sprint', KeyC: 'crouch', KeyR: 'reload', KeyE: 'use', KeyF: 'light', KeyV: 'bash', KeyQ: 'last', KeyG: 'throw', KeyB: 'mode', Tab: 'inventory', KeyI: 'inventory', KeyM: 'map', KeyJ: 'journal', KeyH: 'heal', Escape: 'pause', KeyP: 'pause', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', Digit4: 'w4', Digit5: 'q0', Digit6: 'q1', Digit7: 'q2', Digit8: 'q3', KeyX: 'adsKey', Enter: 'fire', ArrowUp: 'lookUp', ArrowDown: 'lookDown', ArrowLeft: 'lookLeft', ArrowRight: 'lookRight' };
 const ALT = (e) => e.code === 'AltLeft' || e.code === 'AltRight';
 const PAD = { 0: 'jump', 1: 'crouch', 2: 'reload', 3: 'next', 4: 'throw', 5: 'bash', 6: 'ads', 7: 'fire', 8: 'inventory', 9: 'pause', 10: 'sprint', 11: 'light', 12: 'heal', 13: 'use', 14: 'q0', 15: 'q1' };
 export class Input {
   constructor(el, settings) {
     this.el = el; this.set = settings; this.held = {}; this.edge = {}; this.look = { x: 0, y: 0 }; this.move = { x: 0, y: 0 }; this.stick = { x: 0, y: 0, on: false }; this.active = false; this.locked = false; this.touch = matchMedia('(pointer: coarse)').matches; this.pad = false; this.free = false; this.quiet = false; this.pos = null; this.mode = '-'; this.lockError = ''; this.armed = false;
     const on = (t, e, f, o) => t.addEventListener(e, f, o);
-    on(window, 'keydown', (e) => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (ALT(e)) { e.preventDefault(); if (!e.repeat && this.active && !this.touch) this.toggleMouse(); return; } const a = KEYS[e.code]; if (!a) return; if (this.active || ['Tab', 'Escape'].includes(e.code)) e.preventDefault(); if (!e.repeat) this.press(a, true); this.setTouch(false); });
+    on(window, 'keydown', (e) => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (ALT(e)) { e.preventDefault(); if (!e.repeat && this.active && !this.touch) this.toggleMouse(); return; } const a = KEYS[e.code]; if (!a) return; if (this.active || ['Tab', 'Escape'].includes(e.code)) e.preventDefault(); if (!e.repeat) { if (a === 'adsKey') this.press('ads', !this.held.ads); else this.press(a, true); } this.setTouch(false); });
     on(window, 'keyup', (e) => { if (ALT(e)) { e.preventDefault(); return; } const a = KEYS[e.code]; if (a) this.press(a, false); }); on(window, 'blur', () => { this.release(); this.free = false; this.cursor(); });
-    on(el, 'mousedown', (e) => { if (!this.active || this.touch || e.button > 2) return; if (!this.locked) { const was = this.free; this.lock(); if (!was) return; } this.press(e.button === 2 ? 'ads' : e.button === 1 ? 'bash' : 'fire', true); });
-    on(window, 'mouseup', (e) => { if (e.button <= 2) this.press(e.button === 2 ? 'ads' : e.button === 1 ? 'bash' : 'fire', false); }); on(window, 'contextmenu', (e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
+    on(el, 'mousedown', (e) => { if (!this.active || this.touch || e.button > 2) return; if (!this.locked) { const was = this.free; this.lock(); if (!was) return; } if (e.button === 2) this.aimDown(); else this.press(e.button === 1 ? 'bash' : 'fire', true); });
+    on(window, 'mouseup', (e) => { if (e.button === 2) this.aimUp(); else if (e.button <= 1) this.press(e.button === 1 ? 'bash' : 'fire', false); }); on(window, 'contextmenu', (e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
     // Captured: endless turning. Without capture the view still follows the mouse in free mode, or while a button is held.
     on(window, 'mousemove', (e) => { if (!this.active || this.touch) return; const p = this.pos; this.pos = { x: e.clientX, y: e.clientY }; if (!this.locked && !this.free && !(e.buttons & 3)) return; if (this.free) return;   // the steering circle reads the position in poll()
       const dx = this.locked ? e.movementX : p ? e.clientX - p.x : 0, dy = this.locked ? e.movementY : p ? e.clientY - p.y : 0; if (Math.abs(dx) <= 400 && Math.abs(dy) <= 400) { this.look.x += dx * .0021; this.look.y += dy * .0021; } });
@@ -31,6 +31,9 @@ export class Input {
   /** Alt: hide the mouse and look around with it, or give the pointer back */
   toggleMouse() { if (this.locked) { this.quiet = true; this.unlock(); } else if (this.free) this.unlock(); else this.lock(); }
   cursor() { document.documentElement.classList.toggle('nocur', this.free); }
+  /** right button: holding it aims while held; a short click (two-finger click on a trackpad) switches aiming on and leaves it on */
+  aimDown() { this.aimAt = this.held.ads ? 0 : performance.now(); this.press('ads', !this.held.ads); }
+  aimUp() { if (this.aimAt && performance.now() - this.aimAt > 300) this.press('ads', false); this.aimAt = 0; }
   press(a, v) { if (v && !this.held[a]) this.edge[a] = true; this.held[a] = v; }
   tap(a) { this.edge[a] = true; }
   hit(a) { return !!this.edge[a]; }

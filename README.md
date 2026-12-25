@@ -15,6 +15,8 @@ Beim Start eines neuen Spiels wird diese Übersicht auch im Spiel gezeigt; im Ha
 | W A S D | Bewegen |
 | Maus | Umsehen |
 | Pfeiltasten | Umsehen (auch ohne Maus) |
+| X oder kurzer Rechtsklick | Zielen an / aus |
+| Enter | Schießen |
 | Linke / rechte Maustaste | Schießen / Zielen |
 | Alt | Maus ausblenden und damit umsehen / wieder freigeben |
 | Pausenmenü | Vollbild an / aus |
