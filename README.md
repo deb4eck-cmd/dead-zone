@@ -8,6 +8,8 @@ Der erste Start lädt etwa 53 MB. Der Spielstand wird im Browser gespeichert.
 
 ## Steuerung am PC
 
+Beim Start eines neuen Spiels wird diese Übersicht auch im Spiel gezeigt; im Hauptmenü steht sie unter **Controls**.
+
 | Taste | Aktion |
 |---|---|
 | W A S D | Bewegen |

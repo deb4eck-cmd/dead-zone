@@ -13,6 +13,8 @@ export class Input {
     on(el, 'wheel', (e) => { if (this.active) { this.press(e.deltaY > 0 ? 'next' : 'prev', true); this.press(e.deltaY > 0 ? 'next' : 'prev', false); } }, { passive: true });
     on(document, 'pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === el; if (this.locked) this.everLocked = true; if (was && !this.locked && this.active && this.onUnlock) this.onUnlock(); }); on(document, 'pointerlockerror', () => this.lockFailed()); this.canLock = 'requestPointerLock' in el;
     on(window, 'touchstart', () => this.setTouch(true), { passive: true, capture: true });
+    // A real mouse always switches back to desktop controls (touchscreen laptops, tablets with a mouse).
+    for (const t of ['pointerdown', 'pointermove']) on(window, t, (e) => { if (e.pointerType === 'mouse') this.setTouch(false); }, { passive: true, capture: true });
   }
   setTouch(v) { if (this.touch !== v) { this.touch = v; if (this.onMode) this.onMode(v); } }
   lock() { if (this.touch || !this.canLock) return; try { const p = this.el.requestPointerLock(); if (p && p.catch) p.catch(() => this.lockFailed()); } catch { this.lockFailed(); } }

@@ -38,7 +38,7 @@ export const PRESETS = {
 /** picks a preset from device hints */
 export function detectQuality(gl) {
   const ext = gl.getExtension('WEBGL_debug_renderer_info'), n = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); const touch = matchMedia('(pointer: coarse)').matches;
-  if (/swiftshader|llvmpipe|software/i.test(n)) return 'low'; if (touch) return /adreno \(tm\) [3-5]|mali-[gt][3-6]|powervr/i.test(n) ? 'low' : 'medium'; if (/rtx|radeon rx|apple m\d|geforce gtx 1[06]/i.test(n)) return 'high'; if (/intel|uhd|iris/i.test(n)) return 'medium'; return 'high';
+  if (/swiftshader|llvmpipe|software/i.test(n)) return 'low'; if (touch) return /adreno \(tm\) [3-5]|mali-[gt][3-6]|powervr/i.test(n) ? 'low' : 'medium'; if (/rtx|radeon rx|apple m\d|geforce gtx 1[06]/i.test(n)) return 'high'; return 'medium';   // unknown desktop graphics: start safe, the settings screen goes higher
 }
 
 export class Renderer {

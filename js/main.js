@@ -16,7 +16,7 @@ const store = new SaveStore(storage), set = new Settings(store), audio = new Aud
 const game = new Game({ canvas, settings: set, store, audio, input, hud }); hud.g = game; new Touch($('#touch'), canvas, input, set, hud); const ui = (game.ui = new Screens($('#ui'), game));
 game.traderName = (id) => TRADERS[id].name; game.readSave = () => migrate(store.read());
 /** starting always happens inside a tap or click, so sound and pointer lock are allowed */
-game.fromMenu = (fn) => { audio.unlock(); ui.name = null; ui.el.innerHTML = ''; document.body.classList.remove('panel'); fn(); input.active = true; input.end(); input.takeLook(); game.last = 0; input.lock(); };
+game.fromMenu = (fn, noLock) => { audio.unlock(); ui.name = null; ui.el.innerHTML = ''; document.body.classList.remove('panel'); fn(); input.active = true; input.end(); input.takeLook(); game.last = 0; if (!noLock) input.lock(); };
 const mode = (t) => { document.body.classList.toggle('touch', t); $('#touch').hidden = !t || game.mode !== 'play' || $('#hud').hidden; }; input.onMode = mode; mode(input.touch); for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => audio.unlock(), { capture: true });
 input.onUnlock = () => { if (!ui.name && game.mode === 'play' && !game.player.dead && !input.touch) ui.open('pause'); };
 
