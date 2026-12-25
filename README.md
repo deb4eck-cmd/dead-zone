@@ -16,6 +16,7 @@ Beim Start eines neuen Spiels wird diese Übersicht auch im Spiel gezeigt; im Ha
 | Maus | Umsehen |
 | Linke / rechte Maustaste | Schießen / Zielen |
 | Alt | Maus ausblenden und damit umsehen / wieder freigeben |
+| Pausenmenü | Vollbild an / aus |
 | Shift | Sprinten |
 | Leertaste / C | Springen / Ducken |
 | R | Nachladen |
