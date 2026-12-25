@@ -14,6 +14,7 @@ Beim Start eines neuen Spiels wird diese Übersicht auch im Spiel gezeigt; im Ha
 |---|---|
 | W A S D | Bewegen |
 | Maus | Umsehen |
+| Pfeiltasten | Umsehen (auch ohne Maus) |
 | Linke / rechte Maustaste | Schießen / Zielen |
 | Alt | Maus ausblenden und damit umsehen / wieder freigeben |
 | Pausenmenü | Vollbild an / aus |
@@ -27,6 +28,8 @@ Beim Start eines neuen Spiels wird diese Übersicht auch im Spiel gezeigt; im Ha
 | 5–8 | Schnellzugriff |
 | Tab / M / J | Rucksack / Karte / Aufgaben |
 | Esc | Pause |
+
+**iPad:** Keine Website kann dort die Maus ausblenden. Zum Umsehen die Pfeiltasten benutzen oder den Zeiger an den Bildschirmrand schieben.
 
 ## Lokal starten
 

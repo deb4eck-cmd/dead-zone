@@ -1,5 +1,5 @@
 // Unifies keyboard + mouse, gamepad and touch into named actions. `held` = level, `hit()` = edge since last frame.
-export const KEYS = { KeyW: 'fwd', ArrowUp: 'fwd', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'jump', ShiftLeft: 'sprint', ShiftRight: 'sprint', KeyC: 'crouch', KeyR: 'reload', KeyE: 'use', KeyF: 'light', KeyV: 'bash', KeyQ: 'last', KeyG: 'throw', KeyB: 'mode', Tab: 'inventory', KeyI: 'inventory', KeyM: 'map', KeyJ: 'journal', KeyH: 'heal', Escape: 'pause', KeyP: 'pause', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', Digit4: 'w4', Digit5: 'q0', Digit6: 'q1', Digit7: 'q2', Digit8: 'q3' };
+export const KEYS = { KeyW: 'fwd', KeyS: 'back', KeyA: 'left', KeyD: 'right', Space: 'jump', ShiftLeft: 'sprint', ShiftRight: 'sprint', KeyC: 'crouch', KeyR: 'reload', KeyE: 'use', KeyF: 'light', KeyV: 'bash', KeyQ: 'last', KeyG: 'throw', KeyB: 'mode', Tab: 'inventory', KeyI: 'inventory', KeyM: 'map', KeyJ: 'journal', KeyH: 'heal', Escape: 'pause', KeyP: 'pause', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', Digit4: 'w4', Digit5: 'q0', Digit6: 'q1', Digit7: 'q2', Digit8: 'q3', ArrowUp: 'lookUp', ArrowDown: 'lookDown', ArrowLeft: 'lookLeft', ArrowRight: 'lookRight' };
 const ALT = (e) => e.code === 'AltLeft' || e.code === 'AltRight';
 const PAD = { 0: 'jump', 1: 'crouch', 2: 'reload', 3: 'next', 4: 'throw', 5: 'bash', 6: 'ads', 7: 'fire', 8: 'inventory', 9: 'pause', 10: 'sprint', 11: 'light', 12: 'heal', 13: 'use', 14: 'q0', 15: 'q1' };
 export class Input {
@@ -20,9 +20,11 @@ export class Input {
     // A real mouse always switches back to desktop controls (touchscreen laptops, tablets with a mouse).
     for (const t of ['pointerdown', 'pointermove']) on(window, t, (e) => { if (e.pointerType === 'mouse') this.setTouch(false); }, { passive: true, capture: true });
   }
+  /** false on iPad and iPhone browsers: no page can capture the mouse there */
+  get canLock() { return typeof this.el.requestPointerLock === 'function'; }
   setTouch(v) { if (this.touch !== v) { this.touch = v; if (this.onMode) this.onMode(v); } }
   /** capture the mouse; where the browser refuses or ignores that, fall back to free mode */
-  lock() { if (this.touch) return; this.quiet = false; if (this.locked) return; try { const p = this.el.requestPointerLock(); if (p && p.catch) p.catch((e) => this.lockFailed(e.name)); } catch (e) { this.lockFailed(e.name); } clearTimeout(this.wait); this.wait = setTimeout(() => this.lockFailed('no answer'), 1200); }
+  lock() { if (this.touch) return; this.quiet = false; if (this.locked) return; clearTimeout(this.wait); this.wait = setTimeout(() => this.lockFailed('no answer'), 1200); try { const p = this.el.requestPointerLock(); if (p && p.catch) p.catch((e) => this.lockFailed(e.name)); } catch (e) { this.lockFailed(e.name); } }
   lockFailed(why) { clearTimeout(this.wait); if (this.locked) return; this.lockError = why || this.lockError; if (!this.active || this.free) return; this.mode = 'edge'; this.free = true; this.pos = null; this.cursor(); }
   unlock() { clearTimeout(this.wait); this.free = false; this.cursor(); if (document.pointerLockElement) document.exitPointerLock(); }
   /** Alt: hide the mouse and look around with it, or give the pointer back */
@@ -37,8 +39,9 @@ export class Input {
     const h = this.held, m = this.move; m.x = (h.right ? 1 : 0) - (h.left ? 1 : 0); m.y = (h.fwd ? 1 : 0) - (h.back ? 1 : 0); if (this.stick.on) { m.x = this.stick.x; m.y = this.stick.y; } const p = navigator.getGamepads ? [...navigator.getGamepads()].find((g) => g && g.connected && g.mapping === 'standard') : null;
     if (p) { const dz = (v) => (Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84), ax = dz(p.axes[0]), ay = dz(p.axes[1]), rx = dz(p.axes[2]), ry = dz(p.axes[3]); if (ax || ay) { m.x = ax; m.y = -ay; } this.look.x += Math.sign(rx) * rx * rx * dt * 3.4; this.look.y += Math.sign(ry) * ry * ry * dt * 2.4; if (ax || ay || rx || ry) this.pad = true; this.pb = this.pb || {}; p.buttons.forEach((b, i) => { const a = PAD[i]; if (!a) return; const v = b.value > .4; if (v !== !!this.pb[i]) { this.pb[i] = v; this.press(a, v); this.pad = true; } }); }
     const l = Math.hypot(m.x, m.y); if (l > 1) { m.x /= l; m.y /= l; }
-    // free mode only: resting at the very left or right edge keeps turning. Never up or down, which would run into the sky.
-    if (this.free && this.active && this.pos) { const w = innerWidth * .05, x = this.pos.x, side = x < w ? -(1 - x / w) : x > innerWidth - w ? 1 - (innerWidth - x) / w : 0; this.look.x += Math.max(-1, Math.min(1, side)) * Math.min(dt, .05) * 2.2; }
+    if (this.active) { const k = Math.min(dt, .05) / (this.set.sens || 1); this.look.x += ((h.lookRight ? 1 : 0) - (h.lookLeft ? 1 : 0)) * k * 2.4; this.look.y += ((h.lookDown ? 1 : 0) - (h.lookUp ? 1 : 0)) * k * 1.6; }
+    // free mode (no capture): a pointer resting near any screen edge keeps turning that way
+    if (this.free && this.active && this.pos) { const edge = (v, size) => { const w = size * .1; return Math.max(-1, Math.min(1, v < w ? -(1 - v / w) : v > size - w ? 1 - (size - v) / w : 0)); }, k = Math.min(dt, .05); this.look.x += edge(this.pos.x, innerWidth) * k * 2.2; this.look.y += edge(this.pos.y, innerHeight) * k * 1.3; }
   }
   /** consumes look movement in radians */
   takeLook() { const s = this.set, k = this.touch ? s.touchSens : s.sens, r = { x: this.look.x * k, y: this.look.y * k * (s.invertY ? -1 : 1) }; this.look.x = this.look.y = 0; return r; }
