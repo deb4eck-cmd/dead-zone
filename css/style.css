@@ -101,3 +101,4 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 #ring{position:fixed;left:50%;top:50%;width:9vmin;height:9vmin;transform:translate(-50%,-50%);border:2px solid #e2decb66;border-radius:50%;pointer-events:none;z-index:4}#ring[hidden]{display:none}
 html.nocur,html.nocur *{cursor:none!important}
 #dot{position:fixed;left:0;top:0;width:8px;height:8px;border-radius:50%;background:#e2decbaa;box-shadow:0 0 3px #000a;pointer-events:none;z-index:4}#dot[hidden]{display:none}
+#creator{font:inherit;color:inherit;background:#0006;border:1px solid #e2decb55;padding:8px 10px;min-width:0;width:15em;user-select:text;-webkit-user-select:text}

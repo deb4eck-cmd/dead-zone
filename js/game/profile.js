@@ -49,6 +49,14 @@ export class Profile extends Emitter {
   weapon(slot = this.s.cur) { return this.s.equip[slot]; }
   stats(w) { return stats(w, this.s.perks); }
   autoEquip(stack) { const d = ITEMS[stack.id], q = this.s.equip; if (d.cat === 'weapon') { const t = WEAPONS[stack.id].slot; for (const k of t === 'primary' ? ['p1', 'p2'] : [t]) if (!q[k]) { q[k] = stack; this.changed(); this.emit('equipped', { slot: k }); return true; } } else if (d.cat === 'armor' && !q.armor) { q.armor = stack; this.changed(); return true; } return false; }
+  /** creator mode: every weapon in the game, one self-refilling stack of each ammunition, full health; missing things are handed out again */
+  creator() {
+    const s = this.s, all = () => [...s.inv, ...s.stash, ...Object.values(s.equip)]; let added = 0;
+    const put = (st) => { const k = s.inv.indexOf(null); if (k < 0) s.inv.push(st); else s.inv[k] = st; added++; };
+    for (const id of ['w_akm', 'w_sniper', ...Object.keys(WEAPONS)]) if (!all().some((x) => x && x.id === id)) { const st = make(id); if (this.autoEquip(st)) added++; else put(st); }
+    for (const id of new Set(Object.values(WEAPONS).map((w) => w.ammo).filter(Boolean))) { const full = Inv.maxStack(id), n = full - this.count(id); if (n > full / 2) { const left = Inv.add(s.inv, make(id, n)); if (left) put(make(id, left)); added++; } }
+    s.hp = this.maxHp; s.hunger = 100; s.thirst = 100; s.bleed = 0; s.tox = 0; if (added) this.changed();
+  }
   /** ammunition reserve for a weapon */
   reserve(w) { return w && WEAPONS[w.id].ammo ? this.count(WEAPONS[w.id].ammo) : 0; }
   /** loads up to n rounds; returns how many went in */
