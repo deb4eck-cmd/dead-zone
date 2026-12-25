@@ -1,0 +1,3 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { PackDecoder } from '../js/core/pak.js'; import { unpack } from './pack.mjs';
+test('packs decode the same at any chunk size', () => { for (const [f, step] of [['anims', 7], ['audio', 40961], ['props', 1 << 20]]) { const j = fs.readFileSync(`assets/${f}.json`), d = new PackDecoder(); for (let i = 0; i < j.length; i += step) d.push(j.subarray(i, i + step)); const out = Buffer.from(d.end()); assert.equal(out.toString('latin1', 0, 4), 'DZPK'); assert.ok(out.equals(unpack(f)), f); } });
+test('a truncated pack is reported', () => { const d = new PackDecoder(); d.push(fs.readFileSync('assets/anims.json').subarray(0, 5000)); assert.throws(() => d.end()); });
