@@ -15,6 +15,7 @@ Beim Start eines neuen Spiels wird diese Übersicht auch im Spiel gezeigt; im Ha
 | W A S D | Bewegen |
 | Maus | Umsehen |
 | Linke / rechte Maustaste | Schießen / Zielen |
+| Alt | Maus ausblenden und damit umsehen / wieder freigeben |
 | Shift | Sprinten |
 | Leertaste / C | Springen / Ducken |
 | R | Nachladen |

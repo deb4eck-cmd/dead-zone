@@ -27,9 +27,10 @@ function keys() {
 }
 let fails = 0;
 const clk = $('#clk');
+if (/^de/i.test(navigator.language)) clk.textContent = 'Klicken oder Alt drücken, um mit der Maus umzusehen';
 function loop(t) {
   requestAnimationFrame(loop); const dt = game.last ? (t - game.last) / 1000 : .016; game.last = t; if (document.hidden) return; game.rawDt = dt;
-  try { clk.hidden = !(game.mode === 'play' && !ui.name && !game.player.dead && !input.touch && input.canLock && !input.locked); if (ui.name || game.mode !== 'play') input.poll(dt); keys(); game.frame(dt); game.R.adapt(dt * 1000, dt); fails = 0; } catch (e) { console.error(e); if (++fails === 60) fail(e); }
+  try { clk.hidden = !(game.mode === 'play' && !ui.name && !game.player.dead && !input.touch && !input.locked && !input.free); if (ui.name || game.mode !== 'play') input.poll(dt); keys(); game.frame(dt); game.R.adapt(dt * 1000, dt); fails = 0; } catch (e) { console.error(e); if (++fails === 60) fail(e); }
 }
 function fail(e) { boot.hidden = false; boot.classList.remove('off'); bar.style.width = 0; txt.className = 'err'; txt.textContent = /webgl|context/i.test(String(e)) ? 'This device could not start 3D graphics. Close other tabs or try another browser.' : `Something broke: ${e.message || e}. Your last save is kept. Reload the page to continue.`; console.error(e); }
 addEventListener('resize', () => { if (game.q) game.R.resize(); }); addEventListener('orientationchange', () => setTimeout(() => game.q && game.R.resize(), 250));
