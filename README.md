@@ -17,6 +17,9 @@ Beim Start eines neuen Spiels wird diese Übersicht auch im Spiel gezeigt; im Ha
 | Pfeiltasten | Umsehen (auch ohne Maus) |
 | X oder kurzer Rechtsklick | Zielen an / aus |
 | Enter | Schießen |
+| E | In ein Auto oder das Flugzeug ein- und aussteigen |
+| Auto | W Gas, S Bremse / rückwärts, A D lenken, Leertaste Handbremse |
+| Flugzeug | W Gas, A D lenken, Leertaste hoch (ab 55 km/h), Shift runter |
 | Linke / rechte Maustaste | Schießen / Zielen |
 | Alt | Maus ausblenden und damit umsehen / wieder freigeben |
 | Pausenmenü | Vollbild an / aus |
@@ -32,6 +35,8 @@ Beim Start eines neuen Spiels wird diese Übersicht auch im Spiel gezeigt; im Ha
 | Esc | Pause |
 
 **Steuerkreis:** Wenn sich die Maus nicht einfangen lässt (etwa auf dem iPad), dreht sich die Ansicht je nach Abstand der Maus zur Bildschirmmitte; in der Mitte steht sie still. Am PC lässt er sich im Pausenmenü auch selbst einschalten.
+
+**Autos und Flugzeug:** Ein Jeep steht vor dem Tor der Farm. Der Feldweg führt nach Osten zur Startbahn mit dem Mini-Flugzeug.
 
 ## Lokal starten
 

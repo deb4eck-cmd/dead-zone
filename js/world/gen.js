@@ -8,6 +8,7 @@ import { Builder } from './buildings.js';
 export const HALF = 400, CHUNK = 50, NCH = HALF * 2 / CHUNK, TG = 2, TN = HALF * 2 / TG + 1;
 export const REGIONS = [   // order = priority when a point is tested
   { id: 'safehouse', name: 'Hollow Creek Farm', x: -252, z: 278, hx: 30, hz: 28, danger: 0, tier: 0 },
+  { id: 'airfield', name: 'Hollow Creek Airstrip', x: -104, z: 287, hx: 90, hz: 26, danger: 0, tier: 1 },
   { id: 'medic', name: 'St. Mary Relief Camp', x: -98, z: 62, hx: 22, hz: 20, danger: 0, tier: 1, safe: true },
   { id: 'arms', name: 'Gunsmith Outpost', x: 108, z: 146, hx: 18, hz: 17, danger: 0, tier: 1, safe: true },
   { id: 'black', name: 'The Quarry Market', x: -318, z: -296, hx: 22, hz: 20, danger: 0, tier: 2, safe: true },
@@ -21,7 +22,7 @@ export function regionAt(x, z) { for (const r of REGIONS) if (Math.abs(x - r.x) 
 export const WILD = { id: 'wild', name: 'The Outskirts', danger: 1, tier: 0 };
 
 const FLATS = [   // x, z, half extents, height, blend distance
-  [60, -38, 142, 134, 2.0, 38], [262, -286, 88, 76, 9.0, 45], [246, 256, 104, 88, .8, 40], [-222, 40, 92, 84, 4.2, 40], [-252, 278, 32, 30, 5.6, 30], [-98, 62, 22, 20, 3.0, 22], [108, 146, 18, 17, 1.4, 20], [-318, -296, 22, 20, 1.5, 16],
+  [60, -38, 142, 134, 2.0, 38], [262, -286, 88, 76, 9.0, 45], [246, 256, 104, 88, .8, 40], [-222, 40, 92, 84, 4.2, 40], [-252, 278, 32, 30, 5.6, 30], [-98, 62, 22, 20, 3.0, 22], [108, 146, 18, 17, 1.4, 20], [-318, -296, 22, 20, 1.5, 16], [-104, 287, 90, 22, 5.0, 30],
 ];
 export const ROADS = [   // width, surface, points
   { w: 9, s: 'asphalt', p: [[-396, 218], [-330, 214], [-250, 212], [-190, 190], [-140, 140], [-112, 70], [-104, 30], [-82, 25]] },
@@ -34,6 +35,7 @@ export const ROADS = [   // width, surface, points
   { w: 4.5, s: 'mud', p: [[-222, 120], [-226, 170], [-236, 208]] },
   { w: 5, s: 'mud', p: [[-250, 212], [-252, 234], [-252, 252]] },
   { w: 4, s: 'mud', p: [[-222, -40], [-226, -90], [-210, -150], [-200, -200], [-196, -258]] },
+  { w: 4.5, s: 'mud', p: [[-252, 244], [-222, 243], [-198, 262], [-186, 280], [-178, 285]] },
 ];
 
 export function generateWorld({ seed = 1987, meta, layers }) {
@@ -161,6 +163,10 @@ export function generateWorld({ seed = 1987, meta, layers }) {
   // ---------------------------------------------------------------- Safehouse
   { const y = 5.6, x = -252, z = 278; const b = B.make('safehouse', x - 8, z + 12, 0 + 2, 16, 12, y + .25, {}); W.anchors.safehouse = b; W.anchors.spawn = [x - 2, y + .3, z - 8, Math.PI]; W.anchors.gate = [x, y, z - 26]; W.anchors.perimeter = { x, z, hx: 28, hz: 26, y }; P('firepit', x + 10, y, z - 8, 0); P('crate_wood', x + 4.6, y, z + 2, .5); P('toolchest', x - 18.4, y, z + 14, Math.PI / 2); P('wagon', x - 15, y, z - 12, .3, { tint: [235, 225, 190] }); P('bench', x + 10, y, z - 10.4, 0); P('powerpole', x + 24, y, z - 20, 0); W.signs.push({ n: 'keepout', x: x + 5.5, y: y + 1.4, z: z - 26.2, r: Math.PI, w: 1.2, h: .9 }); }
 
+  // ---------------------------------------------------------------- airstrip for the mini plane
+  { const y = 5.0, z = 285; slabQuad(-180, z - 6, -20, z + 6, y + .03, L.asphalt); for (let x = -172; x < -30; x += 12) mark(x, z - .18, x + 6, z + .18, y + .05); for (const x of [-178, -26]) for (let k = -4; k <= 4; k += 2) mark(x, z + k - .35, x + 4, z + k + .35, y + .05);
+    W.setSurf(-180, z - 6, -20, z + 6, SURF.stone); P('container', -150, y, 306, Math.PI / 2, { tint: [120, 135, 150], loot: false }); for (const [t, x] of [['barrel', -141], ['barrel_rust', -139.8], ['pallet', -137]]) P(t, x, y, 305, 0, { loot: false }); }
+
   // ---------------------------------------------------------------- landmarks and roadside
   P('watertower', -150, null, 96, 0); W.reserve(-150, 96, 5, 5); W.signs.push({ n: 'welcome', x: -112, y: base(-112, 12) + 2.0, z: 12, r: -Math.PI / 2 - .4, w: 4.2, h: 1.6, post: 1 }, { n: 'warning', x: -13, y: base(-13, -196) + 1.8, z: -196, r: 2.7, w: 1.8, h: 1.35, post: 1 }, { n: 'evac', x: 150, y: base(150, 118) + 1.8, z: 118, r: Math.PI, w: 3.6, h: 1.12, post: 1 }, { n: 'warning', x: 246, y: base(246, -120) + 1.8, z: -120, r: 0, w: 2, h: 1.5, post: 1 });
   P('billboard', -180, null, 206, 2.5); P('billboard', 226, null, -66, -.8); W.signs.push({ n: 'evac', x: -180 + Math.sin(2.5) * .12, y: base(-180, 206) + 4.7, z: 206 + Math.cos(2.5) * .12, r: 2.5, w: 6.6, h: 2.1 }, { n: 'hotel', x: 226 + Math.sin(-.8) * .12, y: base(226, -66) + 4.7, z: -66 + Math.cos(-.8) * .12, r: -.8, w: 6.6, h: 1.7 });
@@ -173,14 +179,16 @@ export function generateWorld({ seed = 1987, meta, layers }) {
   for (let q = 0; q < 12; q++) { const x = -112 + (q % 6) * 2.6, z = 84 + Math.floor(q / 6) * 3; P('tombstone', x, null, z, rng.range(-.1, .1)); W.reserve(x, z, 1.2, 1.2); }
 
   // ---------------------------------------------------------------- vegetation
+  // nothing grows on the airstrip; it is left out after the dice are thrown, so the rest of the world stays where it was
+  const strip = (x, z) => Math.abs(x + 104) < 92 && Math.abs(z - 287) < 24;
   const tr = new Rng(seed + 77); const treeOk = (x, z, m) => { const r = road(x, z); if (r && r.d < r.w / 2 + m) return false; return free(x, z, 1.4); };
   for (let gz = -396; gz < 396; gz += 5) for (let gx = -396; gx < 396; gx += 5) {
-    const x = gx + tr.range(0, 5), z = gz + tr.range(0, 5), R = regionAt(x, z), e = Math.max(Math.abs(x), Math.abs(z)); if (e > 397) continue; let dens = .035 + .18 * smooth(.52, .72, fbm(x * .012 + 40, z * .012, 3)), fir = .35;
+    const x = gx + tr.range(0, 5), z = gz + tr.range(0, 5), at = regionAt(x, z), R = at.id === 'airfield' ? WILD : at, e = Math.max(Math.abs(x), Math.abs(z)); if (e > 397) continue; let dens = .035 + .18 * smooth(.52, .72, fbm(x * .012 + 40, z * .012, 3)), fir = .35;
     if (R.id === 'forest') { dens = .5 * smooth(.28, .5, fbm(x * .02, z * .02 + 60, 3)) + .1; fir = .9; } else if (R.id === 'suburb') dens = .05; else if (R !== WILD) continue; if (e > 345) { dens = Math.max(dens, .3); fir = .85; }
     if (R === WILD) { const c = Math.hypot(Math.max(0, Math.abs(x - 60) - 146), Math.max(0, Math.abs(z + 38) - 138)); if (c < 6) continue; }
-    if (tr.chance(dens) && treeOk(x, z, 2.2)) { const f = tr.chance(fir); const t = { x, z, y: base(x, z) - .12, t: f ? tr.pick(['firA', 'firA', 'firB']) : tr.pick(['leafy', 'leafy', 'bare']), s: f ? tr.range(.62, 1.08) : tr.range(1.1, 2.2), r: tr.range(0, 6.28) }; W.trees.push(t); if (e < 392) phys.add(x, z, .2 * (f ? t.s * 1.1 : t.s * .6) + .05, .2 * (f ? t.s * 1.1 : t.s * .6) + .05, t.y, t.y + 6, 0, F.SOLID, SURF.wood, { tree: 1 }); }
-    else if (tr.chance(dens * .35 + .012) && treeOk(x, z, 1)) W.trees.push({ x, z, y: base(x, z) - .05, t: tr.pick(['shrub', 'shrub', 'dry']), s: tr.range(.7, 1.5), r: tr.range(0, 6.28) });
-    if (tr.chance(R.id === 'forest' ? .03 : .008) && treeOk(x + 1, z + 1, 3)) { const t = tr.pick(['rock0', 'rock1', 'rock2', 'rock3', 'rock4', 'boulder', ...(R.id === 'forest' ? ['trunk', 'stump', 'stump', 'trunk'] : [])]); P(t, x + 1, base(x + 1, z + 1) - .1, z + 1, tr.range(0, 6), { s: tr.range(.5, 1.2) }); }
+    if (tr.chance(dens) && treeOk(x, z, 2.2)) { const f = tr.chance(fir); const t = { x, z, y: base(x, z) - .12, t: f ? tr.pick(['firA', 'firA', 'firB']) : tr.pick(['leafy', 'leafy', 'bare']), s: f ? tr.range(.62, 1.08) : tr.range(1.1, 2.2), r: tr.range(0, 6.28) }; if (!strip(x, z)) W.trees.push(t); if (e < 392 && !strip(x, z)) phys.add(x, z, .2 * (f ? t.s * 1.1 : t.s * .6) + .05, .2 * (f ? t.s * 1.1 : t.s * .6) + .05, t.y, t.y + 6, 0, F.SOLID, SURF.wood, { tree: 1 }); }
+    else if (tr.chance(dens * .35 + .012) && treeOk(x, z, 1)) { const t = { x, z, y: base(x, z) - .05, t: tr.pick(['shrub', 'shrub', 'dry']), s: tr.range(.7, 1.5), r: tr.range(0, 6.28) }; if (!strip(x, z)) W.trees.push(t); }
+    if (tr.chance(R.id === 'forest' ? .03 : .008) && treeOk(x + 1, z + 1, 3)) { const t = tr.pick(['rock0', 'rock1', 'rock2', 'rock3', 'rock4', 'boulder', ...(R.id === 'forest' ? ['trunk', 'stump', 'stump', 'trunk'] : [])]); const a = tr.range(0, 6), s = tr.range(.5, 1.2); if (!strip(x + 1, z + 1)) P(t, x + 1, base(x + 1, z + 1) - .1, z + 1, a, { s }); }
   }
   W.free = free; W.spawnOk = (x, z) => free(x, z, .3) && ground.slope(x, z) < .8; return W;
 }

@@ -102,3 +102,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 html.nocur,html.nocur *{cursor:none!important}
 #dot{position:fixed;left:0;top:0;width:8px;height:8px;border-radius:50%;background:#e2decbaa;box-shadow:0 0 3px #000a;pointer-events:none;z-index:4}#dot[hidden]{display:none}
 #creator{font:inherit;color:inherit;background:#0006;border:1px solid #e2decb55;padding:8px 10px;min-width:0;width:15em;user-select:text;-webkit-user-select:text}
+body.veh #xh,body.veh #scope,body.veh .gun,body.veh .tb.fire,body.veh .tb.ads,body.veh .tb.reload,body.veh .tb.bash,body.veh .tb.throw,body.veh .tb.light{display:none!important}
+body.veh #prm{top:auto;bottom:calc(18px + var(--sb, 0px))}body.veh #prm kbd{font-size:14px}
